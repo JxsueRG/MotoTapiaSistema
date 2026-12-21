@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Moto Tapia"><meta name="theme-color" content="#15110e"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Moto Tapia"><meta name="theme-color" content="#16181d"><link rel="manifest" href="/manifest.webmanifest"><link rel="apple-touch-icon" href="/icon-180.png">
 <link rel="icon" href="/icon-180.png"><title>Moto Tapia · Recepción de motos</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
@@ -102,13 +102,44 @@ svg.bike{width:100%;height:auto;display:block;background:var(--bg);border-radius
 .hide{display:none!important}
 @media print{body{background:#fff;color:#000}header,nav,#toast,.noprint{display:none!important}main{padding:0}section.card{border:0;padding:0}.sheet{color:#000}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---- diseño profesional ---- */
+:root{--bg:#f3f4f6;--card:#fff;--ink:#171a21;--mute:#626977;--line:#e1e4e9;--blue:#c2410c;--yellow:#ea580c;--late:#b91c1c;--latebg:#fef2f2}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101216;--card:#191c22;--ink:#eceef2;--mute:#9ba2af;--line:#2c313b;--blue:#fb7a3c;--late:#fca5a5;--latebg:#2d1618}}
+header{background:#16181d;padding:14px max(16px,calc((100% - 1124px)/2)) 0;border-bottom:0}
+header p{opacity:.65}
+nav{gap:24px}
+nav button{flex:none;background:none;border-radius:0;padding:10px 0;color:#aeb4bf;border-bottom:3px solid transparent}
+nav button.on{background:none;color:#fff;border-bottom-color:var(--yellow)}
+section.card{border-radius:10px;padding:18px}
+h2{color:var(--ink);font-size:22px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.btn,input,textarea,.chip,#q{border-radius:8px!important}
+.btn.y{color:#fff}
+input:focus-visible,textarea:focus-visible,button:focus-visible,.rec:focus-visible{outline:2px solid var(--yellow);outline-offset:2px}
+#alert{max-width:920px;margin:14px auto 0;padding:0 14px}
+#alert button{width:100%;text-align:left;background:var(--latebg);color:var(--late);border:1px solid currentColor;border-left-width:6px;border-radius:8px;padding:12px 14px;font:600 15px Barlow,sans-serif;cursor:pointer}
+.stats{gap:0;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.stat{background:none;border:0;border-radius:0;text-align:left;padding:14px 18px}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat b{color:var(--ink);font-size:44px}
+.graf{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin-bottom:14px}
+.bars{display:flex;gap:4px;align-items:flex-end;height:130px;margin-top:8px}
+.bars div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;font-size:12px;color:var(--mute)}
+.bars i{display:block;width:100%;background:var(--yellow);border-radius:3px 3px 0 0;min-height:2px}
+.tabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.rec{border-radius:8px;padding:14px 16px}
+.rec.late{border-left:6px solid var(--late);background:var(--latebg)}
+.badge{background:var(--bg);color:var(--ink);border:1px solid var(--line);white-space:nowrap}
+.late .warn{display:block;color:var(--late);font-weight:700;font-size:14px}
+@media(min-width:800px){header{padding-top:18px}main{max-width:980px}}
+@media print{#alert{display:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="hb"><img src="/logo.png" alt="Logo Moto Tapia" width="52" height="52"><div><h1>MOTO <span>TAPIA</span></h1><p>Recepción digital de motocicletas</p></div></div>
-  <nav><button id="tNew" class="on">Nueva recepción</button><button id="tList">Historial</button><button id="tTeam">Equipo</button></nav>
+  <nav><button id="tNew" class="on">Nueva recepción</button><button id="tList">Panel e historial</button><button id="tTeam">Equipo</button></nav>
 </header>
+<div id="alert"></div>
 <main>
 <!-- FORMULARIO -->
 <div id="vNew">
@@ -188,7 +219,7 @@ svg.bike{width:100%;height:auto;display:block;background:var(--bg);border-radius
 </div>
 
 <!-- HISTORIAL -->
-<div id="vList" class="hide"><div class="stats" id="stats"></div><input type="search" id="q" placeholder="Buscar por nombre, placas, moto o número de orden"><div id="list"></div></div>
+<div id="vList" class="hide"><div class="stats" id="stats"></div><div class="graf" id="graf"></div><div class="tabs" id="tabs"></div><input type="search" id="q" placeholder="Buscar por nombre, placas, moto o número de orden"><div id="list"></div></div>
 
 <!-- EQUIPO -->
 <div id="vTeam" class="hide">
@@ -308,7 +339,7 @@ $("#dmgClear").onclick=()=>{if(dmgItems(dmg).length&&!confirm("¿Quitar todas la
 const ST=["Recibida","En reparación","Lista","Entregada"];
 function drawStatus(){const cur=current.estatus||"Recibida";
   $("#stRow").innerHTML=`<span style="align-self:center;font-weight:700">Estatus:</span>`+ST.map(x=>`<button type="button" class="chip${x===cur?" on":""}" data-s="${x}">${x}</button>`).join("");
-  document.querySelectorAll("#stRow .chip").forEach(b=>b.onclick=async()=>{try{const antes=current.estatus||"Recibida";await editRec(current.id,{estatus:b.dataset.s});current.estatus=b.dataset.s;drawStatus();toast("Estatus: "+b.dataset.s);
+  document.querySelectorAll("#stRow .chip").forEach(b=>b.onclick=async()=>{try{const antes=current.estatus||"Recibida";await editRec(current.id,{estatus:b.dataset.s});current.estatus=b.dataset.s;drawStatus();renderList();toast("Estatus: "+b.dataset.s);
     if(b.dataset.s==="Lista"&&antes!=="Lista"&&confirm("¿Avisar al cliente por WhatsApp que su moto está lista?"))sendWa({tipo:"lista",id:current.id},"Cliente avisado por WhatsApp ✅")}catch(e){toast("No se pudo actualizar")}})}
 
 /* ---------- mecánico asignado + aviso por WhatsApp ---------- */
@@ -380,12 +411,27 @@ function resetForm(){document.querySelectorAll("#vNew input[type=text],#vNew inp
 /* ---------- historial y detalle ---------- */
 let LIST=[];
 async function renderList(){try{LIST=await getAll()}catch(e){toast("No se pudo cargar el historial")}drawList()}
-function drawList(){const q=$("#q").value.toLowerCase().trim(),today=new Date().toDateString();
-  $("#stats").innerHTML=[["Órdenes",LIST.length],["En taller",LIST.filter(r=>(r.estatus||"Recibida")!=="Entregada").length],["Hoy",LIST.filter(r=>new Date(r.creado).toDateString()===today).length]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
-  const all=LIST.filter(r=>!q||[r.id,r.nombre,r.placas,r.marca,r.modelo].join(" ").toLowerCase().includes(q));
-  $("#list").innerHTML=all.length?all.map(r=>`<div class="rec" data-id="${r.id}" tabindex="0"><div><b>${esc(r.nombre)}</b><br><small>${esc(r.marca)} ${esc(r.modelo)} · ${esc(r.placas)||"sin placas"}<br>${fmtDT(r.creado)}</small></div><div style="text-align:right"><span class="badge">#${r.id}</span><br><small class="stp">${esc(r.estatus||"Recibida")}</small></div></div>`).join(""):`<div class="empty">${LIST.length?"Sin resultados.":"Todavía no hay recepciones guardadas."}</div>`;
+const DIA=864e5,llegada=r=>new Date(r.llegada||r.creado),diasEn=r=>Math.floor((Date.now()-llegada(r))/DIA);
+const entregada=r=>r.estatus==="Entregada",atrasada=r=>!entregada(r)&&diasEn(r)>=2;
+let TAB="taller";
+function drawAlert(){const n=LIST.filter(atrasada).length;
+  $("#alert").innerHTML=n?`<button type="button">⚠️ ${n===1?"1 moto lleva":n+" motos llevan"} 2 días o más sin entregarse. Ver cuáles</button>`:"";
+  if(n)$("#alert button").onclick=()=>{TAB="atraso";$("#q").value="";drawList();show("vList")}}
+function drawList(){const q=$("#q").value.toLowerCase().trim(),hoy=new Date();hoy.setHours(0,0,0,0);
+  const sem=new Date(hoy);sem.setDate(hoy.getDate()-(hoy.getDay()+6)%7);
+  const mes=new Date(hoy.getFullYear(),hoy.getMonth(),1),desde=f=>LIST.filter(r=>llegada(r)>=f).length;
+  $("#stats").innerHTML=[["Recibidas hoy",desde(hoy)],["Esta semana",desde(sem)],["Este mes",desde(mes)]].map(([l,n])=>`<div class="stat"><b>${n}</b><span>${l}</span></div>`).join("");
+  const d14=[...Array(14)].map((_,i)=>{const d=new Date(hoy);d.setDate(d.getDate()-13+i);return[d,LIST.filter(r=>llegada(r).toDateString()===d.toDateString()).length]}),max=Math.max(1,...d14.map(x=>x[1]));
+  $("#graf").innerHTML=`<b>Motos recibidas, últimos 14 días</b><div class="bars">${d14.map(([d,n])=>`<div title="${d.toLocaleDateString("es-MX")}: ${n}">${n||""}<i style="height:${n/max*75}%"></i>${d.getDate()}</div>`).join("")}</div>`;
+  const T=[["taller","En taller",r=>!entregada(r)],["atraso","Atrasadas",atrasada],["archivo","Archivo (entregadas)",entregada]];
+  $("#tabs").innerHTML=T.map(([k,l,f])=>`<button type="button" class="chip${k===TAB?" on":""}" data-t="${k}">${l} (${LIST.filter(f).length})</button>`).join("");
+  document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;drawList()});
+  const f=T.find(t=>t[0]===TAB)[2];
+  const all=LIST.filter(r=>q?[r.id,r.nombre,r.placas,r.marca,r.modelo].join(" ").toLowerCase().includes(q):f(r));
+  if(TAB!=="archivo")all.sort((a,b)=>llegada(a)-llegada(b));
+  $("#list").innerHTML=all.length?all.map(r=>`<div class="rec${atrasada(r)?" late":""}" data-id="${r.id}" tabindex="0"><div><b>${esc(r.nombre)||"Sin nombre"}</b><br><small>#${r.id} · ${esc(r.marca)} ${esc(r.modelo)} · ${esc(r.placas)||"sin placas"}<br>Llegó: ${fmtDT(llegada(r))}${r.entregada?"<br>Entregada: "+fmtDT(r.entregada):""}</small>${atrasada(r)?`<span class="warn">Todavía no ha sido entregada: ${diasEn(r)} días en taller</span>`:""}</div><span class="badge">${esc(r.estatus||"Recibida")}</span></div>`).join(""):`<div class="empty">${q?"No hay órdenes que coincidan con la búsqueda.":TAB==="atraso"?"No hay motos atrasadas.":TAB==="archivo"?"Aquí aparecerán las motos entregadas.":"No hay motos en el taller."}</div>`;
+  drawAlert();
   document.querySelectorAll(".rec").forEach(e=>{const go=async()=>{try{openDetail(await getOne(+e.dataset.id))}catch(x){toast("No se pudo abrir la orden")}};e.onclick=go;e.onkeydown=k=>{if(k.key==="Enter")go()}})}
-$("#q").oninput=drawList;
 function openDetail(r){current=r;
   const inv=r.inv.filter(i=>i.v||i.nota).map(i=>`<tr><td>${esc(i.n)}</td><td>${esc(i.v)}</td><td>${esc(i.nota)}</td></tr>`).join("");
   const est=r.est.filter(e=>e.v).map(e=>`<tr><td>${esc(e.n)}</td><td>${esc(e.v)}</td></tr>`).join("");
@@ -505,7 +551,7 @@ $("#dWaApi").onclick=async()=>{
   b.disabled=false;b.textContent=t0};
 $("#dDel").onclick=async()=>{if(current&&confirm("¿Borrar la recepción #"+current.id+"? No se puede deshacer.")){await delRec(current.id);toast("Recepción borrada");renderList();show("vList")}};
 
-drawBikes();sizeSig();getMecs().then(m=>MECS=m).catch(()=>{});
+drawBikes();sizeSig();renderList();setInterval(renderList,6e5);getMecs().then(m=>MECS=m).catch(()=>{});
 addEventListener("resize",()=>{if(!$("#vNew").classList.contains("hide")&&!hasSig)sizeSig()});
 </script>
 </body>
