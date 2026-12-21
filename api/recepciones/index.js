@@ -4,7 +4,7 @@ module.exports = async (req, res) => {
     if (!auth(req, res)) return;
     await init();
     if (req.method === "GET") {
-      const rows = await sql`select id,creado,nombre,marca,modelo,placas,data->>'estatus' as estatus,data->>'llegada' as llegada,data->>'entregada' as entregada from recepciones order by id desc limit 5000`;
+      const rows = await sql`select id,creado,nombre,marca,modelo,placas,data->>'estatus' as estatus,data->>'llegada' as llegada,data->>'entregada' as entregada,data->>'listaDesde' as "listaDesde" from recepciones order by id desc limit 5000`;
       return res.json(rows);
     }
     if (req.method === "POST") {

@@ -21,6 +21,7 @@ module.exports = async (req, res) => {
       if (patch.estatus && !["Recibida","En reparación","Lista","Entregada"].includes(patch.estatus))
         return res.status(400).json({ error: "Estatus inválido" });
       if (patch.estatus) patch.entregada = patch.estatus === "Entregada" ? new Date().toISOString() : null;
+      if (patch.estatus) patch.listaDesde = patch.estatus === "Lista" ? new Date().toISOString() : null;
       // Se actualiza SOLO lo que cambió dentro de la base (jsonb ||). Antes se descargaba y
       // volvía a subir toda la orden con fotos y firma (varios MB) en cada cambio: eso era lo lento.
       const n = k => (k in patch ? String(patch[k] ?? "") : null);
